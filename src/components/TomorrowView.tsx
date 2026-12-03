@@ -314,6 +314,14 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
       }
     }
 
+    // STRICT USER MANDATE FOR BLOCK 3 WEEK 1 (English):
+    // English Tomorrow task must appear ONLY on Monday (preparing for Tuesday) for all classes, never on Saturday or Sunday!
+    if ((currentBlock === 3 || (n as any).block === 3) && (currentWeek === 1 || (n as any).week === 1) && n.subject === 'English') {
+      if (selectedDay !== 'Monday' && tomorrowDay !== 'Tuesday') {
+        return true;
+      }
+    }
+
     // UNCONDITIONAL ADMIN / USER OVERRIDE:
     // Any note created, added, or edited by admin or user is unconditionally allowed without ANY restrictions!
     if (
@@ -839,7 +847,7 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
 
     const isEnglish = n.subject === 'English' || fullText.includes('english');
     const isDictation = fullText.includes('dictation') || fullText.includes('ديكتيشن') || fullText.includes('إملاء');
-    if (isEnglish && isDictation) {
+    if (isEnglish && isDictation && (n.block || currentBlock) <= 2) {
       return 'ديكتيشن';
     }
     // Always respect user-edited or custom note text directly, cleaning out any appended English text
@@ -1042,6 +1050,7 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
         h.subject !== 'Social Studies'
       ) return;
       if (currentBlock === 2 && h.subject === 'English') return; // Dedicated Tomorrow note handles Spelling Bee, avoiding duplicate linked-hw
+      if (currentBlock === 3 && effectiveWeekForHw === 1 && h.subject === 'English' && tomorrowDay !== 'Tuesday') return;
 
       const fullText = `${h.task} ${h.details || ''} ${h.subject}`;
       const isForTomorrow = h.dueDay === tomorrowDay || h.assignedDay === tomorrowDay;

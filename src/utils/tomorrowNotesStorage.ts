@@ -971,6 +971,10 @@ export async function getTomorrowNotesForDay(
       const isCustomNote = n.isCustom || n.id?.startsWith('tomorrow-') || n.id?.startsWith('tn-') || n.id?.startsWith('note-') || n.id?.startsWith('custom-');
       if (week === 3 && !isCustomNote && targetDay === 'Monday' && (classId === 'G2B' || classId === 'G2C')) return false;
 
+      if (block === 3 && week === 1 && n.subject === 'English' && n.targetDay !== 'Tuesday') {
+        return false;
+      }
+
       const key = n.id || `${n.targetDay}-${n.subject}-${(n.note || '').slice(0, 30)}`;
       const semKey = getSemanticKey(n);
       if (

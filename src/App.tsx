@@ -236,16 +236,16 @@ export default function App() {
     return saved === 'G2A' || saved === 'G2B' || saved === 'G2C' ? saved : 'G2B';
   });
 
-  // Current Block (1, 2, 3, 4) - Default to Block 2
+  // Current Block (1, 2, 3, 4) - Default to Block 3
   const [currentBlock, setCurrentBlock] = useState<number>(() => {
     const saved = appStorage.getItem('nile_planner_block');
-    return saved ? Number(saved) : 2;
+    return saved ? Number(saved) : 3;
   });
 
-  // Current Week (1..7) - Default to Week 7
+  // Current Week (1..7) - Default to Week 1
   const [currentWeek, setCurrentWeek] = useState<number>(() => {
     const saved = appStorage.getItem(STORAGE_KEYS.WEEK);
-    return saved ? Number(saved) : 7;
+    return saved ? Number(saved) : 1;
   });
 
   // Selected Day (Sunday, Monday, Tuesday, Wednesday, Thursday)
@@ -579,7 +579,7 @@ export default function App() {
         const localWeek = appStorage.getItem(STORAGE_KEYS.WEEK);
         const resolvedDbWeek = settings.g2_current_week || settings.current_week;
         if (!localWeek && resolvedDbWeek) {
-          setCurrentWeek(Number(resolvedDbWeek) || 7);
+          setCurrentWeek(Number(resolvedDbWeek) || 1);
         }
         const localDay = appStorage.getItem(STORAGE_KEYS.DAY);
         const resolvedDbDay = settings.g2_selected_day || settings.selected_day;
@@ -592,7 +592,7 @@ export default function App() {
         const localBlock = appStorage.getItem('nile_planner_block');
         const resolvedDbBlock = settings.g2_current_block || settings.current_block;
         if (!localBlock && resolvedDbBlock) {
-          setCurrentBlock(Number(resolvedDbBlock) || 2);
+          setCurrentBlock(Number(resolvedDbBlock) || 3);
         }
 
         if (isSupabaseConfigured) {
