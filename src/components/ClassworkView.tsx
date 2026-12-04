@@ -215,13 +215,15 @@ export const ClassworkView: React.FC<ClassworkViewProps> = ({
     }
   }
 
-  // Include user-added custom entries and historical pre-Nov-6 timetable entries (B1 or B2 W1-4)
+  // Include user-added custom entries, historical pre-Nov-6 timetable entries (B1 or B2 W1-4), and Block 3+ plan-scheduled sessions
   const isHistoricalScheduleWeek = currentBlock === 1 || (currentBlock === 2 && currentWeek <= 4);
+  const allowAdditionalSeeded = isHistoricalScheduleWeek || currentBlock >= 3;
   const customOnlyEntries = availableClasswork.filter(
     (c) =>
       !matchedCwIds.has(c.id) &&
+      !excludedSubjects.includes(c.subject) &&
       (c.id?.startsWith('custom-user-') ||
-        (isHistoricalScheduleWeek &&
+        (allowAdditionalSeeded &&
           Boolean((c.title && c.title.trim().length > 0 && !/^(none|لا يوجد|\-|\/|n\/a|لم يتم إدخال|بدون عنوان)$/i.test(c.title.trim())) || (c.pages && c.pages.trim().length > 0))))
   );
   const additionalSlots: GroupedPeriodSlot[] = customOnlyEntries.map((c, i) => ({

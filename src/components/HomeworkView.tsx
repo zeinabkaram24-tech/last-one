@@ -150,9 +150,9 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
     (h) => {
       if (!matchesClass(h)) return false;
 
-      // Strict User Mandate: Social Studies homework for Class A and Class C is Saturday (and Wednesday for W6); for Class B it is Sunday (and Wednesday for W6)!
+      // Strict User Mandate (Block 1-2): Social Studies homework for Class A and Class C is Saturday (and Wednesday for W6); for Class B it is Sunday (and Wednesday for W6)!
       let isAssignedForDay = (h.assignedDay || '').trim().toLowerCase() === (selectedDay || '').trim().toLowerCase();
-      if (h.subject === 'Social Studies') {
+      if (h.subject === 'Social Studies' && (h.block || 1) <= 2) {
         const isClassAOrC = h.classId === 'G2A' || (h as any).class_id === 'G2A' || h.classId === 'G2C' || (h as any).class_id === 'G2C';
         const isClassB = h.classId === 'G2B' || (h as any).class_id === 'G2B';
         if (isClassAOrC) {

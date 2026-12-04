@@ -322,6 +322,17 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
       }
     }
 
+    // Block 3+: Homework assigned later in the week (e.g. Wednesday Social Studies due Sunday/Monday next week)
+    // must NOT show up as "due tomorrow" earlier in the same week before it was even assigned!
+    const DAY_ORDER: Record<string, number> = { Saturday: 0, Sunday: 1, Monday: 2, Tuesday: 3, Wednesday: 4, Thursday: 5 };
+    if ((currentBlock >= 3 || (n as any).block >= 3) && (n as any).assignedDay) {
+      const selIdx = DAY_ORDER[selectedDay];
+      const assignedIdx = DAY_ORDER[(n as any).assignedDay];
+      if (selIdx !== undefined && assignedIdx !== undefined && selIdx < assignedIdx) {
+        return true;
+      }
+    }
+
     // UNCONDITIONAL ADMIN / USER OVERRIDE:
     // Any note created, added, or edited by admin or user is unconditionally allowed without ANY restrictions!
     if (
@@ -580,12 +591,13 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
     }
     if (isFabricatedMathNote(n)) return true;
 
-    // Filter out community notes / "مجتمع الصف الثاني"
+    // Filter out Block 1-2 legacy community notes / "مجتمع الصف الثاني"
     const lowerText = ((n.note || '') + ' ' + (n.arabicNote || '') + ' ' + (n.bagItem || '')).toLowerCase();
     if (
-      lowerText.includes('مجتمع الصف الثاني') ||
-      lowerText.includes('مجتمع الصف الدراسي') ||
-      lowerText.includes('مجتمع')
+      (n.block || currentBlock) <= 2 &&
+      (lowerText.includes('مجتمع الصف الثاني') ||
+        lowerText.includes('مجتمع الصف الدراسي') ||
+        lowerText.includes('مجتمع'))
     ) {
       return true;
     }
@@ -1094,6 +1106,10 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
       }
       // B) Due for submission tomorrow - STRICT USER MANDATE: ONLY for Social Studies and Science
       else if (h.dueDay === tomorrowDay && (h.subject === 'Social Studies' || h.subject === 'Science')) {
+        const DAY_ORDER: Record<string, number> = { Saturday: 0, Sunday: 1, Monday: 2, Tuesday: 3, Wednesday: 4, Thursday: 5 };
+        if (currentBlock >= 3 && h.assignedDay && DAY_ORDER[selectedDay] !== undefined && DAY_ORDER[h.assignedDay] !== undefined && DAY_ORDER[selectedDay] < DAY_ORDER[h.assignedDay]) {
+          return;
+        }
         const isSocial = h.subject === 'Social Studies';
         const isB2W2Social = isSocial && currentBlock === 2 && currentWeek === 2;
         if (isB2W2Social) {

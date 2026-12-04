@@ -871,6 +871,7 @@ export async function getTomorrowNotesForDay(
           id: hw.id,
           classId: hw.class_id as ClassId,
           targetDay: hw.due_day as SchoolDay,
+          assignedDay: hw.assigned_day || hw.assignedDay,
           subject: hw.subject,
           note: hw.task,
           arabicNote: unpacked.details || hw.task,
@@ -879,9 +880,9 @@ export async function getTomorrowNotesForDay(
           categoryType: isSocial ? 'note' : 'quiz',
           block: hw.block,
           week: hw.week,
-          pdfUrl: (block === 2 && week === 2 && isSocial) ? undefined : (unpacked.pdfUrl || hw.pdf_url || hw.pdfUrl || (isSocial ? '/materials/SocialStudies-Grade2-HomeWork.html' : undefined)),
+          pdfUrl: (block === 2 && week === 2 && isSocial) ? undefined : (unpacked.pdfUrl || hw.pdf_url || hw.pdfUrl || (isSocial && block <= 2 ? '/materials/SocialStudies-Grade2-HomeWork.html' : undefined)),
           linkUrl: hw.link_url || undefined,
-        });
+        } as TomorrowSpecialNote & { assignedDay?: string });
       });
     }
 
