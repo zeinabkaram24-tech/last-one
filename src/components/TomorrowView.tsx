@@ -33,10 +33,15 @@ import { isFrozenPeriod } from '../lib/supabase';
 const OBSOLETE_DELETED_TOMORROW_IDS = new Set([
   'science-booklet-submission-Sunday',
   'science-tools-Sunday',
-  'science-tools-Thursday',
-  'science-tools-G2A-Thursday',
+  'science-tools-Monday',
+  'science-tools-Tuesday',
   'science-tools-Wednesday',
+  'science-tools-Thursday',
+  'science-tools-G2A-Monday',
+  'science-tools-G2A-Tuesday',
   'science-tools-G2A-Wednesday',
+  'science-tools-G2A-Thursday',
+  'science-tools-G2C-Monday',
   'science-booklet-submission-G2A-Thursday',
   'science-materials-colored-sheets-with-Tuesday',
   'tn-science-w3-G2A-Sat-materials',
@@ -658,7 +663,7 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
       if (text.includes('بوكلت') || text.includes('بوكليت') || text.includes('تسليم') || text.includes('تجميع') || n.id?.includes('hw-submit') || n.id?.includes('booklet')) {
         return `science-booklet-submission-${n.classId || currentClass || 'ALL'}-${n.targetDay}`;
       }
-      if (text.includes('أدوات') || text.includes('tools') || text.includes('خيط') || text.includes('كروشيه') || n.id?.includes('materials') || n.id?.includes('tools')) {
+      if (text.includes('أدوات') || text.includes('tools') || text.includes('خيط') || text.includes('كروشيه') || n.id?.includes('materials') || n.id?.includes('tools') || n.id?.includes('supplies')) {
         return `science-tools-${n.classId || currentClass || 'ALL'}-${n.targetDay}`;
       }
     }
@@ -1104,13 +1109,16 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
           pdfUrl: h.pdfUrl,
         });
       }
-      // B) Due for submission tomorrow - STRICT USER MANDATE: ONLY for Social Studies and Science
+      // B) Due for submission tomorrow - STRICT USER MANDATE: ONLY for Social Studies and Science (booklet submission)
       else if (h.dueDay === tomorrowDay && (h.subject === 'Social Studies' || h.subject === 'Science')) {
+        const isSocial = h.subject === 'Social Studies';
+        if (!isSocial && currentBlock >= 3 && !/booklet|بوكلت|بوكليت|تسليم|submit/i.test(fullText)) {
+          return;
+        }
         const DAY_ORDER: Record<string, number> = { Saturday: 0, Sunday: 1, Monday: 2, Tuesday: 3, Wednesday: 4, Thursday: 5 };
         if (currentBlock >= 3 && h.assignedDay && DAY_ORDER[selectedDay] !== undefined && DAY_ORDER[h.assignedDay] !== undefined && DAY_ORDER[selectedDay] < DAY_ORDER[h.assignedDay]) {
           return;
         }
-        const isSocial = h.subject === 'Social Studies';
         const isB2W2Social = isSocial && currentBlock === 2 && currentWeek === 2;
         if (isB2W2Social) {
           if ((currentClass === 'G2A' || currentClass === 'G2C') && selectedDay !== 'Saturday') return;
@@ -1180,7 +1188,7 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
     });
 
     return alerts;
-  }, [homeworkList, classworkList, currentClass, tomorrowDay, currentWeek, currentBlock]);
+  }, [homeworkList, classworkList, currentClass, selectedDay, tomorrowDay, currentWeek, currentBlock, deletedNoteIds]);
 
   // Merge tomorrowNotes with linkedAlerts without duplicates
   const mergedNotes = useMemo<TomorrowSpecialNote[]>(() => {

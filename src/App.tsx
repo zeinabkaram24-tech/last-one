@@ -236,14 +236,31 @@ export default function App() {
     return saved === 'G2A' || saved === 'G2B' || saved === 'G2C' ? saved : 'G2B';
   });
 
+  // One-time transition for returning browsers previously pinned to Block 2 Week 6/7
+  const isNewReleaseTransition = (() => {
+    const RELEASE_KEY = 'nile_g2_active_release_v';
+    const CURRENT_RELEASE = 'b3-w1';
+    try {
+      if (appStorage.getItem(RELEASE_KEY) !== CURRENT_RELEASE) {
+        appStorage.setItem(RELEASE_KEY, CURRENT_RELEASE);
+        appStorage.setItem('nile_planner_block', '3');
+        appStorage.setItem(STORAGE_KEYS.WEEK, '1');
+        return true;
+      }
+    } catch {}
+    return false;
+  })();
+
   // Current Block (1, 2, 3, 4) - Default to Block 3
   const [currentBlock, setCurrentBlock] = useState<number>(() => {
+    if (isNewReleaseTransition) return 3;
     const saved = appStorage.getItem('nile_planner_block');
     return saved ? Number(saved) : 3;
   });
 
   // Current Week (1..7) - Default to Week 1
   const [currentWeek, setCurrentWeek] = useState<number>(() => {
+    if (isNewReleaseTransition) return 1;
     const saved = appStorage.getItem(STORAGE_KEYS.WEEK);
     return saved ? Number(saved) : 1;
   });
@@ -451,6 +468,10 @@ export default function App() {
       savePlannerSetting('current_class', currentClass);
     }
   }, [currentClass]);
+
+  useEffect(() => {
+    appStorage.setItem('nile_planner_block', String(currentBlock));
+  }, [currentBlock]);
 
   useEffect(() => {
     appStorage.setItem(STORAGE_KEYS.WEEK, String(currentWeek));
@@ -1283,6 +1304,7 @@ export default function App() {
           setCurrentBlock(b);
           appStorage.setItem('nile_planner_block', String(b));
           if (isSupabaseConfigured) {
+            savePlannerSetting('g2_current_block', String(b)).catch(() => {});
             savePlannerSetting('current_block', String(b)).catch(() => {});
           }
           const nextWeek = b === 2 ? 7 : 1;
@@ -1299,6 +1321,7 @@ export default function App() {
           setCurrentWeek(w);
           appStorage.setItem(STORAGE_KEYS.WEEK, String(w));
           if (isSupabaseConfigured) {
+            savePlannerSetting('g2_current_week', String(w)).catch(() => {});
             savePlannerSetting('current_week', String(w)).catch(() => {});
           }
           showToast(`Switched to Week ${w}`);
@@ -1309,6 +1332,7 @@ export default function App() {
         onSelectDay={(d) => {
           setSelectedDay(d);
           if (isSupabaseConfigured) {
+            savePlannerSetting('g2_selected_day', d).catch(() => {});
             savePlannerSetting('selected_day', d).catch(() => {});
           }
         }}

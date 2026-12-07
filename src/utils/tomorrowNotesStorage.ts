@@ -819,9 +819,9 @@ export async function getTomorrowNotesForDay(
       .in('key', ['g2_tomorrow_special_notes', 'tomorrow_special_notes']);
 
     const [cwRes, hwRes, psRes, pData] = await Promise.all([
-      withTimeout<any>(cwQuery, 1200, { data: null, error: null }),
-      withTimeout<any>(hwQuery, 1200, { data: null, error: null }),
-      withTimeout<any>(psQuery, 1200, { data: null, error: null }),
+      withTimeout<any>(cwQuery, 5000, { data: null, error: null }),
+      withTimeout<any>(hwQuery, 5000, { data: null, error: null }),
+      withTimeout<any>(psQuery, 5000, { data: null, error: null }),
       fetchPlannerDataCached(),
     ]);
 
@@ -1423,10 +1423,15 @@ export async function getTomorrowNotesForDay(
 const OBSOLETE_DELETED_TOMORROW_IDS = new Set([
   'science-booklet-submission-Sunday',
   'science-tools-Sunday',
-  'science-tools-Thursday',
-  'science-tools-G2A-Thursday',
+  'science-tools-Monday',
+  'science-tools-Tuesday',
   'science-tools-Wednesday',
+  'science-tools-Thursday',
+  'science-tools-G2A-Monday',
+  'science-tools-G2A-Tuesday',
   'science-tools-G2A-Wednesday',
+  'science-tools-G2A-Thursday',
+  'science-tools-G2C-Monday',
   'science-booklet-submission-G2A-Thursday',
   'science-materials-colored-sheets-with-Tuesday',
   'tn-science-w3-G2A-Sat-materials',
@@ -1476,7 +1481,7 @@ export async function getDeletedTomorrowNoteIds(): Promise<string[]> {
           .select('value')
           .eq('key', 'deleted_tomorrow_note_ids')
           .maybeSingle(),
-        1200,
+        5000,
         { data: null, error: null }
       );
       const data = res?.data;
@@ -1697,7 +1702,7 @@ export function getSemanticKey(n: TomorrowSpecialNote): string {
   // 1. Social studies homework submission
   if (normSubject.includes('social') || normSubject.includes('دراسات')) {
     if (text.includes('واجب') || text.includes('تسليم') || text.includes('شيت')) {
-      return `social-hw-submission-${n.targetDay}`;
+      return `social-hw-submission-${n.classId || 'ALL'}-${n.targetDay}`;
     }
   }
 
@@ -1706,11 +1711,11 @@ export function getSemanticKey(n: TomorrowSpecialNote): string {
     if (text.includes('project') || text.includes('مشروع') || n.id?.includes('science-G2')) {
       return `science-project-${n.classId || 'ALL'}-${n.targetDay}`;
     }
-    if (text.includes('بوكلت') || text.includes('بوكليت') || text.includes('تسليم') || text.includes('تجميع') || n.id?.includes('hw-submit')) {
-      return `science-booklet-submission-${n.targetDay}`;
+    if (text.includes('بوكلت') || text.includes('بوكليت') || text.includes('تسليم') || text.includes('تجميع') || n.id?.includes('hw-submit') || n.id?.includes('booklet')) {
+      return `science-booklet-submission-${n.classId || 'ALL'}-${n.targetDay}`;
     }
-    if (text.includes('أدوات') || text.includes('tools') || text.includes('خيط') || text.includes('كروشيه')) {
-      return `science-tools-${n.targetDay}`;
+    if (text.includes('أدوات') || text.includes('tools') || text.includes('خيط') || text.includes('كروشيه') || n.id?.includes('materials') || n.id?.includes('tools') || n.id?.includes('supplies')) {
+      return `science-tools-${n.classId || 'ALL'}-${n.targetDay}`;
     }
   }
 

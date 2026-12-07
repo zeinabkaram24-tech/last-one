@@ -207,7 +207,7 @@ export async function fetchPlannerDataCached(force = false): Promise<any | null>
   const reqPromise = (async () => {
     try {
       const url = force ? `/api/planner-data?t=${Date.now()}` : '/api/planner-data';
-      const res = await withTimeout(fetch(url, force ? { cache: 'no-store' } : {}), 2000, null as any);
+      const res = await withTimeout(fetch(url, force ? { cache: 'no-store' } : {}), 5000, null as any);
       if (res && res.ok) {
         const json = await res.json();
         plannerDataMemCache = { data: json, ts: Date.now() };
@@ -648,7 +648,7 @@ export async function fetchAllClasswork(): Promise<ClassworkEntry[]> {
           .in('class_id', ['G2A', 'G2B', 'G2C'])
           .or('block.gt.2,and(block.eq.2,week.gte.7)')
           .order('period', { ascending: true }),
-        1200,
+        5000,
         { data: null, error: { message: 'Supabase classwork query timeout' } }
       ).catch(() => ({ data: null, error: true }))
     : Promise.resolve({ data: null, error: null });
@@ -989,7 +989,7 @@ export async function fetchAllHomework(): Promise<HomeworkEntry[]> {
           .in('class_id', ['G2A', 'G2B', 'G2C'])
           .or('block.gt.2,and(block.eq.2,week.gte.7)')
           .order('created_at', { ascending: false }),
-        1200,
+        5000,
         { data: null, error: { message: 'Supabase homework query timeout' } }
       ).catch(() => ({ data: null, error: true }))
     : Promise.resolve({ data: null, error: null });
@@ -1255,7 +1255,7 @@ export async function fetchPlannerSettings(): Promise<Record<string, string>> {
   try {
     const res = await withTimeout<any>(
       supabase.from('planner_settings').select('*'),
-      400,
+      5000,
       { data: null, error: { message: 'Settings query timeout' } }
     );
     const { data, error } = res;

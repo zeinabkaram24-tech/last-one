@@ -50,7 +50,9 @@ let materialsListCache: any[] | null = null;
 let materialsJsonResponseCache: { json: string; etag: string } | null = null;
 let materialFilePathCache = new Map<string, string>();
 let initialDataCache: any | null = null;
+let initialDataMtimeMs: number = 0;
 let plannerDataCache: StoredPlannerData | null = null;
+let plannerDataMtimeMs: number = 0;
 let plannerPayloadCache: { json: string; etag: string } | null = null;
 
 function invalidateMaterialsCache() {
@@ -201,14 +203,19 @@ function saveStoredSupabaseConfig(config: { url: string; key: string } | null): 
 }
 
 function getInitialDataCached(): any {
-  if (initialDataCache) return initialDataCache;
   try {
     const initPath = path.join(process.cwd(), 'src', 'data', 'initialData.json');
     if (fs.existsSync(initPath)) {
+      const mtime = fs.statSync(initPath).mtimeMs;
+      if (initialDataCache && mtime === initialDataMtimeMs) return initialDataCache;
       initialDataCache = JSON.parse(fs.readFileSync(initPath, 'utf-8'));
+      initialDataMtimeMs = mtime;
+      plannerDataCache = null;
+      plannerPayloadCache = null;
       return initialDataCache;
     }
   } catch {}
+  if (initialDataCache) return initialDataCache;
   initialDataCache = {};
   return initialDataCache;
 }
@@ -292,9 +299,13 @@ interface StoredPlannerData {
   deletedHistory?: any[];
 }
 
-// Helper to read planner data (in-memory cached)
+// Helper to read planner data (in-memory cached, auto-invalidates on disk mtime change)
 function getStoredPlannerData(): StoredPlannerData {
-  if (plannerDataCache) {
+  const initPath = path.join(process.cwd(), 'src', 'data', 'initialData.json');
+  const initMtime = fs.existsSync(initPath) ? fs.statSync(initPath).mtimeMs : 0;
+  const pDataMtime = fs.existsSync(PLANNER_DATA_FILE) ? fs.statSync(PLANNER_DATA_FILE).mtimeMs : 0;
+
+  if (plannerDataCache && initMtime === initialDataMtimeMs && pDataMtime === plannerDataMtimeMs) {
     return plannerDataCache;
   }
 
@@ -303,6 +314,7 @@ function getStoredPlannerData(): StoredPlannerData {
     if (fs.existsSync(PLANNER_DATA_FILE)) {
       const raw = fs.readFileSync(PLANNER_DATA_FILE, 'utf-8');
       diskData = JSON.parse(raw) || {};
+      plannerDataMtimeMs = pDataMtime;
     }
   } catch (err) {
     console.warn('Error reading planner_data.json:', err);
@@ -325,6 +337,7 @@ function getStoredPlannerData(): StoredPlannerData {
   initTn.forEach((n) => { if (n && n.id) tnMap.set(n.id, n); });
   (diskData.tomorrowNotes || []).forEach((n: any) => { if (n && n.id) tnMap.set(n.id, n); });
 
+  plannerPayloadCache = null;
   plannerDataCache = {
     classwork: Array.from(cwMap.values()),
     homework: Array.from(hwMap.values()),
@@ -341,6 +354,7 @@ function saveStoredPlannerData(data: StoredPlannerData): void {
     plannerDataCache = data;
     plannerPayloadCache = null;
     fs.writeFileSync(PLANNER_DATA_FILE, JSON.stringify(data, null, 2), 'utf-8');
+    plannerDataMtimeMs = fs.statSync(PLANNER_DATA_FILE).mtimeMs;
   } catch (err) {
     console.warn('Error writing planner_data.json:', err);
   }
