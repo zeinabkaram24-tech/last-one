@@ -24,6 +24,8 @@ import {
   BLOCK2_WEEK5_SPECIAL_NOTES,
   BLOCK2_WEEK6_SPECIAL_NOTES,
   BLOCK2_WEEK7_SPECIAL_NOTES,
+  BLOCK3_WEEK1_SPECIAL_NOTES,
+  BLOCK3_WEEK2_SPECIAL_NOTES,
   isGrade2TomorrowNote
 } from '../utils/tomorrowNotesStorage';
 import initialData from '../data/initialData.json';
@@ -748,7 +750,19 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
 
   const [tomorrowNotes, setTomorrowNotes] = useState<TomorrowSpecialNote[]>(() => {
     const base =
-      currentBlock === 2 && (currentWeek === 7 || effectiveWeek === 7)
+      currentBlock === 3 && (currentWeek === 2 || effectiveWeek === 2)
+        ? BLOCK3_WEEK2_SPECIAL_NOTES.filter(
+            (n) =>
+              (n.classId === currentClass || (n.classId as any) === 'ALL') &&
+              n.targetDay === tomorrowDay
+          )
+        : currentBlock === 3 && (currentWeek === 1 || effectiveWeek === 1)
+        ? BLOCK3_WEEK1_SPECIAL_NOTES.filter(
+            (n) =>
+              (n.classId === currentClass || (n.classId as any) === 'ALL') &&
+              n.targetDay === tomorrowDay
+          )
+        : currentBlock === 2 && (currentWeek === 7 || effectiveWeek === 7)
         ? BLOCK2_WEEK7_SPECIAL_NOTES.filter(
             (n) =>
               (n.classId === currentClass || (n.classId as any) === 'ALL') &&
@@ -1068,6 +1082,7 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
       ) return;
       if (currentBlock === 2 && h.subject === 'English') return; // Dedicated Tomorrow note handles Spelling Bee, avoiding duplicate linked-hw
       if (currentBlock === 3 && effectiveWeekForHw === 1 && h.subject === 'English' && tomorrowDay !== 'Tuesday') return;
+      if (currentBlock === 3 && effectiveWeekForHw === 2 && h.subject === 'English' && h.dueDay !== tomorrowDay) return;
 
       const fullText = `${h.task} ${h.details || ''} ${h.subject}`;
       const isForTomorrow = h.dueDay === tomorrowDay || h.assignedDay === tomorrowDay;
@@ -1117,6 +1132,9 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
         }
         const DAY_ORDER: Record<string, number> = { Saturday: 0, Sunday: 1, Monday: 2, Tuesday: 3, Wednesday: 4, Thursday: 5 };
         if (currentBlock >= 3 && h.assignedDay && DAY_ORDER[selectedDay] !== undefined && DAY_ORDER[h.assignedDay] !== undefined && DAY_ORDER[selectedDay] < DAY_ORDER[h.assignedDay]) {
+          return;
+        }
+        if (currentBlock >= 3 && isSocial && h.assignedDay === 'Saturday' && selectedDay !== 'Saturday') {
           return;
         }
         const isB2W2Social = isSocial && currentBlock === 2 && currentWeek === 2;

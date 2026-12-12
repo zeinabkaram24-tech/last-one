@@ -236,15 +236,15 @@ export default function App() {
     return saved === 'G2A' || saved === 'G2B' || saved === 'G2C' ? saved : 'G2B';
   });
 
-  // One-time transition for returning browsers previously pinned to Block 2 Week 6/7
+  // One-time transition for returning browsers previously pinned to Block 2 Week 6/7 or Block 3 Week 1
   const isNewReleaseTransition = (() => {
     const RELEASE_KEY = 'nile_g2_active_release_v';
-    const CURRENT_RELEASE = 'b3-w1';
+    const CURRENT_RELEASE = 'b3-w2';
     try {
       if (appStorage.getItem(RELEASE_KEY) !== CURRENT_RELEASE) {
         appStorage.setItem(RELEASE_KEY, CURRENT_RELEASE);
         appStorage.setItem('nile_planner_block', '3');
-        appStorage.setItem(STORAGE_KEYS.WEEK, '1');
+        appStorage.setItem(STORAGE_KEYS.WEEK, '2');
         return true;
       }
     } catch {}
@@ -258,11 +258,11 @@ export default function App() {
     return saved ? Number(saved) : 3;
   });
 
-  // Current Week (1..7) - Default to Week 1
+  // Current Week (1..7) - Default to Week 2
   const [currentWeek, setCurrentWeek] = useState<number>(() => {
-    if (isNewReleaseTransition) return 1;
+    if (isNewReleaseTransition) return 2;
     const saved = appStorage.getItem(STORAGE_KEYS.WEEK);
-    return saved ? Number(saved) : 1;
+    return saved ? Number(saved) : 2;
   });
 
   // Selected Day (Sunday, Monday, Tuesday, Wednesday, Thursday)
