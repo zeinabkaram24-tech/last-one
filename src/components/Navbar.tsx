@@ -13,6 +13,7 @@ import {
   FolderOpen,
   Database,
   RotateCw,
+  Award,
 } from 'lucide-react';
 import { ClassId, SchoolDay, UserProfile } from '../types';
 import { SCHOOL_DAYS, BLOCK_WEEK_DATES } from '../data/timetables';
@@ -24,8 +25,8 @@ interface NavbarProps {
   onSelectBlock: (b: number) => void;
   currentWeek: number;
   onSelectWeek: (w: number) => void;
-  activeTab: 'classwork' | 'homework' | 'tomorrow' | 'timetable';
-  onSelectTab: (t: 'classwork' | 'homework' | 'tomorrow' | 'timetable') => void;
+  activeTab: 'classwork' | 'homework' | 'tomorrow' | 'timetable' | 'onlinetest';
+  onSelectTab: (t: 'classwork' | 'homework' | 'tomorrow' | 'timetable' | 'onlinetest') => void;
   selectedDay: SchoolDay;
   onSelectDay: (d: SchoolDay) => void;
   onPrint?: () => void;
@@ -88,6 +89,12 @@ export const Navbar: React.FC<NavbarProps> = ({
       id: 'timetable',
       label: 'Timetable',
       icon: CalendarDays,
+      badge: null,
+    },
+    {
+      id: 'onlinetest',
+      label: 'Online Test',
+      icon: Award,
       badge: null,
     },
   ] as const;
@@ -306,9 +313,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
 
-        {/* Navigation Tabs - All 4 visible side-by-side in one single line matching row width */}
+        {/* Navigation Tabs - All 5 visible side-by-side in one single line matching row width */}
         <div className="border-t border-slate-100 py-1.5">
-          <nav className="grid grid-cols-4 gap-1 sm:gap-2 w-full">
+          <nav className="grid grid-cols-5 gap-1 sm:gap-1.5 w-full">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;

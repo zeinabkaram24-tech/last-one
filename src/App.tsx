@@ -7,6 +7,7 @@ import { ClassworkView } from './components/ClassworkView';
 import { HomeworkView } from './components/HomeworkView';
 import { TomorrowView } from './components/TomorrowView';
 import { TimetableGrid } from './components/TimetableGrid';
+import { OnlineTestView } from './components/OnlineTestView';
 import { PrintSheet } from './components/PrintSheet';
 
 // Lazy-loaded modals to drastically optimize initial page load speed
@@ -285,10 +286,10 @@ export default function App() {
     return dayMap[dayOfWeek] || 'Sunday';
   });
 
-  // Active View Tab: 'classwork' | 'homework' | 'tomorrow' | 'timetable'
-  const [activeTab, setActiveTab] = useState<'classwork' | 'homework' | 'tomorrow' | 'timetable'>(() => {
+  // Active View Tab: 'classwork' | 'homework' | 'tomorrow' | 'timetable' | 'onlinetest'
+  const [activeTab, setActiveTab] = useState<'classwork' | 'homework' | 'tomorrow' | 'timetable' | 'onlinetest'>(() => {
     const saved = appStorage.getItem('nile_planner_active_tab_v3');
-    if (saved === 'classwork' || saved === 'homework' || saved === 'tomorrow' || saved === 'timetable') {
+    if (saved === 'classwork' || saved === 'homework' || saved === 'tomorrow' || saved === 'timetable' || saved === 'onlinetest') {
       return saved;
     }
     return 'classwork';
@@ -1448,6 +1449,10 @@ export default function App() {
                 setActiveTab('classwork');
               }}
             />
+          )}
+
+          {activeTab === 'onlinetest' && (
+            <OnlineTestView currentClass={currentClass} />
           )}
         </div>
 
