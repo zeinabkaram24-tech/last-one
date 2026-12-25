@@ -877,5 +877,25 @@
     "pdfUrl": "/assets/aistudio/Weekly_Plan_Maths_-_B3_-_W4-_Minia____148effe6.pdf",
     "category": "Weekly Plan",
     "uploadDate": "2026-12-25T18:08:59.199Z"
+  },
+  {
+    "id": "mat-b3-w4-ict",
+    "title": "ICT Weekly Plan W4 B3",
+    "subject": "ICT",
+    "block": 3,
+    "week": 4,
+    "pdfUrl": "/assets/aistudio/Weekly_Plan_ICT_-_B3_-_W4-_Minia____7323ad59.pdf",
+    "category": "Weekly Plan",
+    "uploadDate": "2026-12-25T18:25:41.503Z"
+  },
+  {
+    "id": "mat-b3-w4-arabic",
+    "title": "Arabic Weekly Plan W4 B3",
+    "subject": "Arabic",
+    "block": 3,
+    "week": 4,
+    "pdfUrl": "/assets/aistudio/Weekly_Plan_Arabic_-_B3_-_W4-_Minia____0e2c15ff.pdf",
+    "category": "Weekly Plan",
+    "uploadDate": "2026-12-25T18:35:34.901Z"
   }
 ]
