@@ -827,5 +827,55 @@
     "section": "Week 6",
     "classId": "ALL",
     "uploadedAt": "2026-11-13T18:59:29.755Z"
+  },
+  {
+    "id": "mat-b3-w4-english",
+    "title": "English Weekly Plan & Spelling Bee / Dictation W4 B3",
+    "subject": "English",
+    "block": 3,
+    "week": 4,
+    "pdfUrl": "/assets/aistudio/Weekly_Plan_English_-_B3_-_W4-_Minia____154b1837.pdf",
+    "category": "Weekly Plan",
+    "uploadDate": "2026-12-25T17:48:26.640Z"
+  },
+  {
+    "id": "mat-b3-w4-french",
+    "title": "French Weekly Plan W4 B3",
+    "subject": "French",
+    "block": 3,
+    "week": 4,
+    "pdfUrl": "/assets/aistudio/Weekly_Plan_French_-_B3_-_W4-_Minia____759cd9cc.pdf",
+    "category": "Weekly Plan",
+    "uploadDate": "2026-12-25T17:51:15.245Z"
+  },
+  {
+    "id": "mat-b3-w4-social",
+    "title": "Social Studies Weekly Plan W4 B3",
+    "subject": "Social Studies",
+    "block": 3,
+    "week": 4,
+    "pdfUrl": "/assets/aistudio/Weekly_Plan_SocialStudies_-_B3_-_W4-_Minia____02ab5b2e.pdf",
+    "category": "Weekly Plan",
+    "uploadDate": "2026-12-25T17:54:58.449Z"
+  },
+  {
+    "id": "mat-b3-w4-science",
+    "title": "Science Weekly Plan W4 B3",
+    "subject": "Science",
+    "block": 3,
+    "week": 4,
+    "pdfUrl": "/assets/aistudio/Weekly_Plan_Science_-_B3_-_W4-_Minia____faa0f4d9.pdf",
+    "category": "Weekly Plan",
+    "uploadDate": "2026-12-25T18:05:49.375Z"
+  },
+  {
+    "id": "mat-b3-w4-math",
+    "title": "Mathematics Weekly Plan W4 B3",
+    "subject": "Mathematics",
+    "block": 3,
+    "week": 4,
+    "pdfUrl": "/assets/aistudio/Weekly_Plan_Maths_-_B3_-_W4-_Minia____148effe6.pdf",
+    "category": "Weekly Plan",
+    "uploadDate": "2026-12-25T18:08:59.199Z"
   }
 ]
