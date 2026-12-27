@@ -845,7 +845,15 @@ export async function getTomorrowNotesForDay(
     // Map classwork to TomorrowSpecialNote (frozen Block 2 W1-6 uses dedicated notes only; Block 2 W7+ & Block 3+ allow active detection)
     if ((block !== 2 || week >= 7) && cwList && Array.isArray(cwList)) {
       cwList.forEach((cw: any) => {
-        const isQuiz = /quiz|test|اختبار|امتحان|كويز|إملاء|dictation|spelling\s*bee|سبيلنج|تسميع|تقييم/i.test((cw.title + ' ' + (cw.details || '')).toLowerCase());
+        const cwText = ((cw.title || '') + ' ' + (cw.details || '')).toLowerCase();
+        const isMathTestYourSelf =
+          (cw.subject === 'Mathematics' || cw.subject === 'Math') &&
+          /test\s*your\s*self/i.test(cwText);
+        // For Block 3+, Math "Test your self" quiz alerts are driven by explicit Tomorrow notes (e.g. Wednesday only),
+        // not auto-generated from Sunday review classwork.
+        const isQuiz =
+          !(block >= 3 && isMathTestYourSelf) &&
+          /quiz|test|اختبار|امتحان|كويز|إملاء|dictation|spelling\s*bee|سبيلنج|تسميع|تقييم/i.test(cwText);
         const isTomorrowNote = cw.id?.startsWith('tomorrow-') || cw.id?.startsWith('tn-') || cw.id?.startsWith('custom-');
         if (isQuiz || isTomorrowNote) {
           dynamicNotes.push({
@@ -871,8 +879,29 @@ export async function getTomorrowNotesForDay(
     if (hwList && Array.isArray(hwList)) {
       hwList.forEach((hw: any) => {
         const isSocial = hw.subject === 'Social Studies';
-        const isQuiz = /quiz|test|اختبار|امتحان|كويز|إملاء|dictation|spelling\s*bee|سبيلنج|تسميع|تقييم/i.test(((hw.task || '') + ' ' + (hw.details || '')).toLowerCase());
-        
+        // Never auto-generate "تسليم هوم ورك" / homework submission reminders in Block 3+
+        if (block >= 3 && isSocial) return;
+
+        const hwText = ((hw.task || '') + ' ' + (hw.details || '')).toLowerCase();
+        const taskLower = (hw.task || '').toLowerCase();
+        const isPlainWorkbookHomework =
+          taskLower.includes('homework') ||
+          taskLower.includes('devoir') ||
+          taskLower.includes('واجب') ||
+          taskLower.includes('page ') ||
+          taskLower.includes('pg.') ||
+          taskLower.includes('p. ');
+        const isDictationOrSpelling =
+          hwText.includes('dictation') ||
+          hwText.includes('ديكتيشن') ||
+          hwText.includes('إملاء') ||
+          hwText.includes('spelling');
+        const isQuiz =
+          !isSocial &&
+          hw.subject !== 'Arabic' &&
+          (!isPlainWorkbookHomework || isDictationOrSpelling) &&
+          /quiz|test|اختبار|امتحان|كويز|إملاء|dictation|spelling\s*bee|سبيلنج|تسميع|تقييم/i.test(hwText);
+
         // In Block 2 Weeks 1-6, allow Social Studies homework
         if (block === 2 && week <= 6 && !isSocial) return;
 
@@ -898,29 +927,34 @@ export async function getTomorrowNotesForDay(
       });
     }
 
-    // 2.5 Merge from Supabase planner_settings (already fetched in parallel)
+    // 2.5 Merge from Supabase planner_settings (merge BOTH keys so neither shadows the other)
     try {
       const psRows: Array<{ key: string; value: string }> = Array.isArray(psRes?.data) ? psRes.data : [];
-      const g2Row = psRows.find((r) => r.key === 'g2_tomorrow_special_notes');
       const fallbackRow = psRows.find((r) => r.key === 'tomorrow_special_notes');
-      const psRowValue = (g2Row && g2Row.value) ? g2Row.value : (fallbackRow && fallbackRow.value ? fallbackRow.value : null);
+      const g2Row = psRows.find((r) => r.key === 'g2_tomorrow_special_notes');
+      const mergedById = new Map<string, any>();
 
-      if (psRowValue) {
-        const parsed = JSON.parse(psRowValue);
-        if (Array.isArray(parsed)) {
-          parsed.forEach((n: any) => {
-            if (
-              (n.classId === classId || (n.classId === 'ALL' && isGrade2TomorrowNote(n))) &&
-              n.targetDay === targetDay &&
-              (n.block || 1) === block &&
-              (n.week || 1) === week &&
-              isGrade2TomorrowNote(n)
-            ) {
-              dynamicNotes.push({ ...n, isCustom: true });
-            }
-          });
-        }
+      for (const row of [fallbackRow, g2Row]) {
+        if (!row || !row.value) continue;
+        try {
+          const parsed = JSON.parse(row.value);
+          if (Array.isArray(parsed)) {
+            parsed.forEach((n: any) => {
+              if (
+                (n.classId === classId || (n.classId === 'ALL' && isGrade2TomorrowNote(n))) &&
+                n.targetDay === targetDay &&
+                (n.block || 1) === block &&
+                (n.week || 1) === week &&
+                isGrade2TomorrowNote(n)
+              ) {
+                const key = n.id || `${n.classId}-${n.targetDay}-${n.subject}-${(n.note || '').slice(0, 30)}`;
+                mergedById.set(key, { ...n, isCustom: true });
+              }
+            });
+          }
+        } catch {}
       }
+      mergedById.forEach((n) => dynamicNotes.push(n));
     } catch {}
 
     // 3. Merge from central planner-data endpoint (already fetched in parallel)

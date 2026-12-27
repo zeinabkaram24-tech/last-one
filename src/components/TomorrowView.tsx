@@ -329,6 +329,26 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
       }
     }
 
+    // Block 3+: Strict universal user rules:
+    // 1) Never show homework submission reminders ("تسليم هوم ورك" / "تسليم واجب") in Tomorrow view.
+    // 2) Never show a quiz/test alert except strictly on the day before the quiz (targetDay === tomorrowDay).
+    if ((currentBlock >= 3 || (n as any).block >= 3)) {
+      const checkTxt = `${n.title || ''} ${n.note || ''} ${n.arabicNote || ''} ${n.bagItem || ''}`.toLowerCase();
+      if (
+        checkTxt.includes('تسليم واجب') ||
+        checkTxt.includes('تسليم الواجب') ||
+        checkTxt.includes('تسليم هوم ورك') ||
+        checkTxt.includes('تسليم شيت') ||
+        checkTxt.includes('submit social') ||
+        checkTxt.includes('homework submission')
+      ) {
+        return true;
+      }
+      if (n.targetDay && n.targetDay !== tomorrowDay) {
+        return true;
+      }
+    }
+
     // Block 3+: Homework assigned later in the week (e.g. Wednesday Social Studies due Sunday/Monday next week)
     // must NOT show up as "due tomorrow" earlier in the same week before it was even assigned!
     const DAY_ORDER: Record<string, number> = { Saturday: 0, Sunday: 1, Monday: 2, Tuesday: 3, Wednesday: 4, Thursday: 5 };
@@ -989,9 +1009,9 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
 
     if (isSubmission) {
       return {
-        label: 'تسليم هوم ورك 📋',
-        badgeClass: 'bg-indigo-600 text-white font-black shadow-2xs px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-[10px] sm:text-[11px]',
-        cardClass: 'bg-indigo-50/70 border-2 border-indigo-300 text-indigo-950 font-bold shadow-2xs',
+        label: 'ملاحظات',
+        badgeClass: 'bg-indigo-100 text-indigo-950 font-black shadow-2xs px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-[10px] sm:text-[11px] border border-indigo-200',
+        cardClass: 'bg-indigo-50/50 border border-indigo-200 text-indigo-950 font-bold shadow-2xs',
         subjectName: arabName,
         isAlert: false,
       };
@@ -1085,13 +1105,32 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
       if (currentBlock === 3 && effectiveWeekForHw === 2 && h.subject === 'English' && h.dueDay !== tomorrowDay) return;
 
       const fullText = `${h.task} ${h.details || ''} ${h.subject}`;
-      const isForTomorrow = h.dueDay === tomorrowDay || h.assignedDay === tomorrowDay;
+      // STRICT: Only look at h.dueDay === tomorrowDay (never h.assignedDay === tomorrowDay!)
+      const isForTomorrow = h.dueDay === tomorrowDay;
       const hwAlertId = `linked-hw-${h.id}`;
       const hwDueAlertId = `linked-hw-due-${h.id}`;
       if (deletedNoteIds.includes(hwAlertId) || deletedNoteIds.includes(hwDueAlertId)) return;
 
-      // A) Tests, quizzes, dictations
-      if (isForTomorrow && checkText(fullText)) {
+      const taskLower = (h.task || '').toLowerCase();
+      const isPlainWorkbookHomework =
+        taskLower.includes('homework') ||
+        taskLower.includes('devoir') ||
+        taskLower.includes('واجب') ||
+        taskLower.includes('page ') ||
+        taskLower.includes('pg.') ||
+        taskLower.includes('p. ');
+      const isDictationOrSpelling =
+        fullText.toLowerCase().includes('dictation') ||
+        fullText.includes('ديكتيشن') ||
+        fullText.includes('إملاء') ||
+        fullText.toLowerCase().includes('spelling');
+
+      // A) Tests, quizzes, dictations (NEVER turn plain workbook homework like "Test your self" into a quiz alert!)
+      if (
+        isForTomorrow &&
+        (!isPlainWorkbookHomework || isDictationOrSpelling) &&
+        checkText(fullText)
+      ) {
         if (currentBlock === 1) {
           if (currentWeek === 4 || effectiveWeekForHw === 4) {
             const lower = fullText.toLowerCase();
@@ -1124,26 +1163,16 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
           pdfUrl: h.pdfUrl,
         });
       }
-      // B) Due for submission tomorrow - STRICT USER MANDATE: ONLY for Social Studies and Science (booklet submission)
-      else if (h.dueDay === tomorrowDay && (h.subject === 'Social Studies' || h.subject === 'Science')) {
+      // B) Legacy Block 1-2 homework submission reminders (NEVER generate "تسليم هوم ورك" in Block 3+!)
+      else if (currentBlock < 3 && h.dueDay === tomorrowDay && (h.subject === 'Social Studies' || h.subject === 'Science')) {
         const isSocial = h.subject === 'Social Studies';
-        if (!isSocial && currentBlock >= 3 && !/booklet|بوكلت|بوكليت|تسليم|submit/i.test(fullText)) {
-          return;
-        }
-        const DAY_ORDER: Record<string, number> = { Saturday: 0, Sunday: 1, Monday: 2, Tuesday: 3, Wednesday: 4, Thursday: 5 };
-        if (currentBlock >= 3 && h.assignedDay && DAY_ORDER[selectedDay] !== undefined && DAY_ORDER[h.assignedDay] !== undefined && DAY_ORDER[selectedDay] < DAY_ORDER[h.assignedDay]) {
-          return;
-        }
-        if (currentBlock >= 3 && isSocial && h.assignedDay === 'Saturday' && selectedDay !== 'Saturday') {
-          return;
-        }
         const isB2W2Social = isSocial && currentBlock === 2 && currentWeek === 2;
         if (isB2W2Social) {
           if ((currentClass === 'G2A' || currentClass === 'G2C') && selectedDay !== 'Saturday') return;
           if (currentClass === 'G2B' && selectedDay !== 'Sunday') return;
         }
         const socialTitle = h.task || (currentBlock === 1 ? 'Social Studies Grade 2 B1 Week 5 U1 Homework 5' : 'واجب الدراسات الاجتماعية');
-        const socialArabic = h.details || (currentBlock === 1 ? 'Social Studies Grade 2 B1 Week 5 U1 Homework 5 (تسليم يوم الاثنين)' : h.task || 'تسليم واجب الدراسات الاجتماعية');
+        const socialArabic = h.details || (currentBlock === 1 ? 'Social Studies Grade 2 B1 Week 5 U1 Homework 5 (تسليم يوم الاثنين)' : h.task || 'واجب الدراسات الاجتماعية');
         const socialBagItem = h.pages || (currentBlock === 1 ? 'Social Studies Grade 2 B1 Week 5 U1 Homework 5' : 'شيت / كتاب الدراسات الاجتماعية');
         const defaultSocialPdf = isB2W2Social
           ? '/materials/SocialStudies-Grade2-B2-W1-U2-HomeWork1 - Extra- (Minia).pdf'
@@ -1168,7 +1197,7 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
     });
 
     // 2. Linked from Classwork:
-    // If any classwork on tomorrowDay mentions a test/quiz/dictation
+    // If any classwork on tomorrowDay mentions a genuine test/quiz/dictation
     classworkList.forEach((cw) => {
       const cid = cw.class_id || cw.classId;
       if (cid !== currentClass && cid !== 'ALL') return;
@@ -1182,10 +1211,16 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
       if (deletedNoteIds.includes(cwAlertId)) return;
 
       const fullText = `${cw.title} ${cw.details || ''} ${cw.subject}`;
+      // For Block 3+, Math "Test your self" alerts are driven exclusively by explicit Tomorrow notes (e.g. Wednesday only)
+      const isMathTestYourSelf =
+        (cw.subject === 'Mathematics' || cw.subject === 'Math') &&
+        /test\s*your\s*self/i.test(fullText);
+      if (currentBlock >= 3 && isMathTestYourSelf) return;
+
       if (checkText(fullText)) {
         if ((currentWeek === 4 || effectiveWeekForHw === 4) && selectedDay !== 'Wednesday') {
           const lower = fullText.toLowerCase();
-          if (lower.includes('dictation') || lower.includes('ديكتيشن') || lower.includes('إملاء')) {
+          if (currentBlock === 1 && (lower.includes('dictation') || lower.includes('ديكتيشن') || lower.includes('إملاء'))) {
             return;
           }
         }

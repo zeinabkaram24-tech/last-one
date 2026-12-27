@@ -4,7 +4,6 @@ import {
   Circle,
   ExternalLink,
   BookOpen,
-  AlertCircle,
   Pencil,
   Trash,
   Plus,
@@ -60,38 +59,54 @@ const SPELLING_BEE_WORDS = [
 
 const parseDictationWords = (details: string | undefined): string[] => {
   if (!details) return [];
-  const isSpelling = details.toLowerCase().includes('spelling') || details.includes('تهجئة') || details.includes('سبيلنج');
-  const match = details.match(/(?:Words to study:|Words:|الكلمات:|قائمة الكلمات:)\s*([\s\S]+?)(?:\n\n|Note:|ملحوظة:|Outcome:|$)/i);
-  const content = match ? match[1] : details;
-  
+  const cleanDetails = details.replace(/\|\|PDF_URL:[^\s]+/gi, '').trim();
+  const isSpelling = cleanDetails.toLowerCase().includes('spelling') || cleanDetails.includes('تهجئة') || cleanDetails.includes('سبيلنج');
+  const match = cleanDetails.match(
+    /(?:Words to study:|Words:|الكلمات:|قائمة الكلمات:|قائمة كلمات الإملاء[^:\n]*:)\s*([\s\S]+?)(?:\n\n|\n⭐|\nNote:|\nملحوظة:|\nOutcome:|\nتنبيه|$)/i
+  );
+  const content = match ? match[1] : cleanDetails;
+
   const rawWords = content
     .split(/[\n,•·\t*|]+/)
-    .map(w => w.trim())
-    .filter(w => w.length > 1 && 
-      !w.toLowerCase().includes('dictation') && 
-      !w.toLowerCase().includes('learning') && 
-      !w.toLowerCase().includes('prepared') && 
-      !w.toLowerCase().includes('prepare') && 
-      !w.toLowerCase().includes('spelling') && 
-      !w.toLowerCase().includes('words') && 
-      !w.toLowerCase().includes('round') && 
-      !w.toLowerCase().includes('competition') && 
-      w.length < 30
-    );
-    
+    .map((w) => w.trim().replace(/^\d+[\.\)\-:]\s*/, '').trim())
+    .filter((w) => {
+      if (w.length <= 1 || w.length >= 30) return false;
+      // Ignore Arabic prose lines when extracting English/French dictation words
+      if (/[\u0600-\u06FF]/.test(w)) return false;
+      const lower = w.toLowerCase();
+      if (
+        lower.includes('dictation') ||
+        lower.includes('learning') ||
+        lower.includes('prepared') ||
+        lower.includes('prepare') ||
+        lower.includes('spelling') ||
+        lower.includes('words') ||
+        lower.includes('round') ||
+        lower.includes('competition') ||
+        lower.includes('copy book') ||
+        lower.includes('copybook') ||
+        lower.includes('homework') ||
+        lower.includes('note:') ||
+        lower.includes('http')
+      ) {
+        return false;
+      }
+      return true;
+    });
+
   if (rawWords.length > 0) {
-    return rawWords.flatMap(w => {
+    return rawWords.flatMap((w) => {
       if (w.includes('  ')) {
-        return w.split(/\s{2,}/).map(sub => sub.trim()).filter(Boolean);
+        return w.split(/\s{2,}/).map((sub) => sub.trim()).filter(Boolean);
       }
       return [w];
     });
   }
-  
+
   if (isSpelling) {
     return SPELLING_BEE_WORDS;
   }
-  
+
   return [];
 };
 
@@ -224,13 +239,60 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
     }
   );
 
+  const isEnglishDictationItem = (h: HomeworkEntry) => {
+    if (h.subject !== 'English') return false;
+    const text = `${h.task || ''} ${h.pages || ''} ${h.details || ''} ${h.id || ''}`.toLowerCase();
+    return text.includes('dictation') || text.includes('ديكتيشن') || text.includes('إملاء') || text.includes('املاء');
+  };
+
+  const isEnglishSpellingItem = (h: HomeworkEntry) => {
+    if (h.subject !== 'English') return false;
+    const text = `${h.task || ''} ${h.pages || ''} ${h.details || ''} ${h.id || ''}`.toLowerCase();
+    return text.includes('spelling') || text.includes('سبيلنج');
+  };
+
+  // Hide pure standalone quiz-alert-only entries from Homework (quiz alerts belong ONLY in Tomorrow the day before the quiz)
+  const isPureQuizAlertOnly = (h: HomeworkEntry) => {
+    const idLower = (h.id || '').toLowerCase();
+    if (idLower.includes('quiz') && !isEnglishDictationItem(h) && !isEnglishSpellingItem(h)) {
+      return true;
+    }
+    const taskLower = (h.task || '').toLowerCase();
+    const isWorkbookTask =
+      taskLower.includes('homework') ||
+      taskLower.includes('devoir') ||
+      taskLower.includes('واجب') ||
+      taskLower.includes('page') ||
+      taskLower.includes('pg') ||
+      taskLower.includes('p.') ||
+      taskLower.includes('ص ') ||
+      taskLower.includes('كراسة') ||
+      taskLower.includes('شيت');
+    if (
+      !isWorkbookTask &&
+      !isEnglishDictationItem(h) &&
+      !isEnglishSpellingItem(h) &&
+      /(?:^|\s)(?:quiz|كويز|اختبار|امتحان)(?:\s|\d|$|!|:)/i.test(taskLower)
+    ) {
+      return true;
+    }
+    return false;
+  };
+
   const uniqueHwMap = new Map<string, HomeworkEntry>();
   rawDayHomework.forEach((h) => {
-    if (h && h.id) {
+    if (h && h.id && !isPureQuizAlertOnly(h)) {
       uniqueHwMap.set(h.id, h);
     }
   });
-  const dayHomework = Array.from(uniqueHwMap.values());
+  const dayHomework = Array.from(uniqueHwMap.values()).sort((a, b) => {
+    const rank = (item: HomeworkEntry) => {
+      if (isEnglishDictationItem(item)) return 0;
+      if (isEnglishSpellingItem(item)) return 1;
+      return 2;
+    };
+    return rank(a) - rank(b);
+  });
 
   const handleToggle = (id: string, currentlyCompleted: boolean) => {
     if (!currentlyCompleted) {
@@ -346,18 +408,30 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
               checkText.includes('sheet') ||
               checkText.includes('شيت');
 
-            const isTestOrQuiz =
-              (hw.task || '').toLowerCase().includes('test') ||
-              (hw.task || '').toLowerCase().includes('quiz') ||
-              (hw.task || '').includes('اختبار') ||
-              (hw.task || '').includes('كويز') ||
-              (hw.task || '').includes('امتحان') ||
-              (!isHomeworkOrTools && (
-                (hw.details || '').toLowerCase().includes('test') ||
-                (hw.details || '').toLowerCase().includes('quiz') ||
-                (hw.details || '').includes('اختبار') ||
-                (hw.details || '').includes('كويز')
-              ));
+            // Never display quiz/test alert badges or rose pulsing borders inside HomeworkView.
+            // Quiz alerts belong exclusively in TomorrowView the day before the quiz.
+            const isTestOrQuiz = false;
+
+            const displayTaskText = (() => {
+              if (
+                hw.subject === 'Science' &&
+                (checkText.includes('بوكلت') ||
+                  checkText.includes('بوكليت') ||
+                  checkText.includes('booklet') ||
+                  checkText.includes('submission') ||
+                  checkText.includes('تسليم'))
+              ) {
+                return 'بوكليت الساينس';
+              }
+              if (isEnglishDictationItem(hw)) {
+                return 'English Dictation Word List 📝';
+              }
+              return (hw.task || '')
+                .replace(/\s*&\s*Quiz\b/gi, '')
+                .replace(/\s*و\s*الكويز/gi, '')
+                .replace(/🚨\s*/g, '')
+                .trim();
+            })();
 
             return (
               <div
@@ -385,7 +459,7 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
                   </button>
 
                   <div className="space-y-1.5 flex-1 min-w-0">
-                    {/* Badges: Subject with colorful icon & Test Alert (if applicable) */}
+                    {/* Badges: Subject with colorful icon */}
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
                         className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-black border transition-colors ${
@@ -395,13 +469,6 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
                         <SubjectIcon subject={hw.subject} className="w-3.5 h-3.5" />
                         <span>{hw.subject}</span>
                       </span>
-
-                      {isTestOrQuiz && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-black bg-rose-100 text-rose-950 border border-rose-300 shadow-2xs">
-                          <AlertCircle className="w-3 h-3 text-rose-700 animate-bounce" />
-                          تنبيه اختبار / كويز 🚨
-                        </span>
-                      )}
 
                       {hw.pages && !(hw.subject === 'Science' && (checkText.includes('بوكلت') || checkText.includes('بوكليت') || checkText.includes('booklet') || checkText.includes('submission') || checkText.includes('تسليم'))) && (
                         <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-xs font-black bg-slate-100 text-slate-800 border border-slate-300 shadow-2xs">
@@ -442,9 +509,7 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
                         hw.completed ? 'line-through text-slate-400' : 'text-slate-950'
                       }`}
                     >
-                      {hw.subject === 'Science' && (checkText.includes('بوكلت') || checkText.includes('بوكليت') || checkText.includes('booklet') || checkText.includes('submission') || checkText.includes('تسليم'))
-                        ? 'تسليم بوكليت الساينس'
-                        : hw.task}
+                      {displayTaskText}
                     </p>
 
                     {/* Interactive Word Cards with Speech Synthesis */}
@@ -469,12 +534,15 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
                       const words = parseDictationWords(hw.details);
                       if (!words || words.length === 0) return null;
 
-                      // Extract teacher note if present in details
+                      // Only show calm teacher note (never quiz/test alerts inside HomeworkView)
                       let teacherNote = '';
                       if (hw.details) {
                         const noteMatch = hw.details.match(/(?:Note:|ملحوظة:|ملحوظة المعلمة:)\s*([^\n]+(?:\n[^\n]+)?)/i);
                         if (noteMatch) {
-                          teacherNote = noteMatch[1].trim();
+                          const candidate = noteMatch[1].trim();
+                          if (!/quiz|test|كويز|اختبار|امتحان/i.test(candidate)) {
+                            teacherNote = candidate;
+                          }
                         }
                       }
 
@@ -484,7 +552,7 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
                             <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs font-bold leading-relaxed flex items-start gap-2 shadow-2xs">
                               <span className="text-amber-600 text-sm">💡</span>
                               <div>
-                                <span className="font-black text-amber-900 block mb-0.5">تنبيه المعلمة:</span>
+                                <span className="font-black text-amber-900 block mb-0.5">ملاحظة المعلمة:</span>
                                 <span>{teacherNote}</span>
                               </div>
                             </div>
