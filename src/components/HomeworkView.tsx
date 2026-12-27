@@ -287,9 +287,9 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
   });
   const dayHomework = Array.from(uniqueHwMap.values()).sort((a, b) => {
     const rank = (item: HomeworkEntry) => {
-      if (isEnglishDictationItem(item)) return 0;
+      if (isEnglishDictationItem(item)) return 2;
       if (isEnglishSpellingItem(item)) return 1;
-      return 2;
+      return 0;
     };
     return rank(a) - rank(b);
   });
