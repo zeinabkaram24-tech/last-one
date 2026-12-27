@@ -2,7 +2,6 @@ import React from 'react';
 import {
   CheckCircle2,
   Circle,
-  ExternalLink,
   BookOpen,
   Pencil,
   Trash,
@@ -631,21 +630,7 @@ export const HomeworkView: React.FC<HomeworkViewProps> = ({
                       );
                     })()}
 
-                    {/* Link if available */}
-                    {hw.linkUrl && (
-                      <div className="pt-1">
-                        <a
-                          href={hw.linkUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-black bg-blue-50 text-blue-950 border border-blue-200 hover:bg-blue-100 transition-colors shadow-2xs"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5 text-blue-700" />
-                          <span>رابط الواجب / النشاط 🔗</span>
-                        </a>
-                      </div>
-                    )}
-                  </div>
+                    </div>
                 </div>
 
                 {/* Actions: Done check and Admin controls */}
