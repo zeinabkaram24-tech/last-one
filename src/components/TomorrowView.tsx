@@ -1276,6 +1276,7 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
     const addOrMergeNote = (n: TomorrowSpecialNote, isHighPriority: boolean = false) => {
       if (isDisallowedTomorrowItem(n)) return;
       const semKey = getSemanticKey(n);
+      const subDayKey = `${(n.subject || '').trim().toLowerCase()}-${n.targetDay}`;
 
       // Check if this note, its IDs, or its semantic key is deleted
       const noteIds = [n.id, ...(n.linkedIds || [])].filter(Boolean) as string[];
@@ -1293,7 +1294,7 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
         return;
       }
       // If deleted by semantic key (only block semantic keys for default uncustomized items)
-      if (!isCustomOrExplicit && deletedNoteIds.includes(semKey)) {
+      if (!isCustomOrExplicit && (deletedNoteIds.includes(semKey) || deletedNoteIds.includes(subDayKey))) {
         return;
       }
 
@@ -1301,7 +1302,7 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
       const text = ((n.note || '') + ' ' + (n.arabicNote || '')).toLowerCase();
       const isDictation = text.includes('إملاء') || text.includes('dictation') || text.includes('تسميع');
       if (isArabic && isDictation) {
-        if (hasArabicDictation && !map.has(semKey)) return; // Strict rule: dictation is ONE task per day
+        if (hasArabicDictation && !map.has(subDayKey)) return; // Strict rule: dictation is ONE task per day
         hasArabicDictation = true;
       }
 
@@ -1328,8 +1329,8 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
         n.pdfUrl = undefined;
       }
 
-      if (map.has(semKey)) {
-        const existing = map.get(semKey)!;
+      if (map.has(subDayKey)) {
+        const existing = map.get(subDayKey)!;
         // Merge them cleanly without duplicating:
         const merged: TomorrowSpecialNote = {
           ...existing,
@@ -1344,9 +1345,9 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
           title: isHighPriority && n.title ? n.title : (existing.title || n.title),
           linkedIds: Array.from(new Set([...(existing.linkedIds || []), ...(n.linkedIds || []), existing.id, n.id].filter(Boolean) as string[])),
         };
-        map.set(semKey, merged);
+        map.set(subDayKey, merged);
       } else {
-        map.set(semKey, {
+        map.set(subDayKey, {
           ...n,
           pdfUrl: isSocialOnThursday ? undefined : n.pdfUrl,
           linkedIds: n.id ? [n.id] : [],
