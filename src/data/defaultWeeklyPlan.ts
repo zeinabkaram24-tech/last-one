@@ -51,6 +51,18 @@ export const BLOCK3_WEEK2_SPECIAL_NOTES: TomorrowSpecialNote[] = SPECIAL_TEACHER
   (n) => Number(n.block || 1) === 3 && Number(n.week || 1) === 2
 );
 
+export const BLOCK3_WEEK3_SPECIAL_NOTES: TomorrowSpecialNote[] = SPECIAL_TEACHER_NOTES.filter(
+  (n) => Number(n.block || 1) === 3 && Number(n.week || 1) === 3
+);
+
+export const BLOCK3_WEEK4_SPECIAL_NOTES: TomorrowSpecialNote[] = SPECIAL_TEACHER_NOTES.filter(
+  (n) => Number(n.block || 1) === 3 && Number(n.week || 1) === 4
+);
+
+export const BLOCK3_WEEK5_SPECIAL_NOTES: TomorrowSpecialNote[] = SPECIAL_TEACHER_NOTES.filter(
+  (n) => Number(n.block || 1) === 3 && Number(n.week || 1) === 5
+);
+
 export const WEEK5_SPECIAL_NOTES: TomorrowSpecialNote[] = SPECIAL_TEACHER_NOTES.filter(
   (n) => Number(n.block || 1) === 1 && Number(n.week || 1) === 5
 );

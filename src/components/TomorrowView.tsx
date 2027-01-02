@@ -26,6 +26,9 @@ import {
   BLOCK2_WEEK7_SPECIAL_NOTES,
   BLOCK3_WEEK1_SPECIAL_NOTES,
   BLOCK3_WEEK2_SPECIAL_NOTES,
+  BLOCK3_WEEK3_SPECIAL_NOTES,
+  BLOCK3_WEEK4_SPECIAL_NOTES,
+  BLOCK3_WEEK5_SPECIAL_NOTES,
   isGrade2TomorrowNote
 } from '../utils/tomorrowNotesStorage';
 import initialData from '../data/initialData.json';
@@ -770,7 +773,25 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
 
   const [tomorrowNotes, setTomorrowNotes] = useState<TomorrowSpecialNote[]>(() => {
     const base =
-      currentBlock === 3 && (currentWeek === 2 || effectiveWeek === 2)
+      currentBlock === 3 && (currentWeek === 5 || effectiveWeek === 5)
+        ? BLOCK3_WEEK5_SPECIAL_NOTES.filter(
+            (n) =>
+              (n.classId === currentClass || (n.classId as any) === 'ALL') &&
+              n.targetDay === tomorrowDay
+          )
+        : currentBlock === 3 && (currentWeek === 4 || effectiveWeek === 4)
+        ? BLOCK3_WEEK4_SPECIAL_NOTES.filter(
+            (n) =>
+              (n.classId === currentClass || (n.classId as any) === 'ALL') &&
+              n.targetDay === tomorrowDay
+          )
+        : currentBlock === 3 && (currentWeek === 3 || effectiveWeek === 3)
+        ? BLOCK3_WEEK3_SPECIAL_NOTES.filter(
+            (n) =>
+              (n.classId === currentClass || (n.classId as any) === 'ALL') &&
+              n.targetDay === tomorrowDay
+          )
+        : currentBlock === 3 && (currentWeek === 2 || effectiveWeek === 2)
         ? BLOCK3_WEEK2_SPECIAL_NOTES.filter(
             (n) =>
               (n.classId === currentClass || (n.classId as any) === 'ALL') &&
@@ -1089,6 +1110,7 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
 
     // 1. Linked from Homework:
     homeworkList.forEach((h) => {
+      if (h.id && String(h.id).startsWith('tomorrow-')) return;
       const cid = h.class_id || h.classId;
       if (cid !== currentClass && (cid as any) !== 'ALL') return;
       if (h.week && h.week !== effectiveWeekForHw) return;
@@ -1199,6 +1221,7 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
     // 2. Linked from Classwork:
     // If any classwork on tomorrowDay mentions a genuine test/quiz/dictation
     classworkList.forEach((cw) => {
+      if (cw.id && String(cw.id).startsWith('tomorrow-')) return;
       const cid = cw.class_id || cw.classId;
       if (cid !== currentClass && cid !== 'ALL') return;
       if (cw.day !== tomorrowDay) return;

@@ -259,11 +259,11 @@ export default function App() {
     return saved ? Number(saved) : 3;
   });
 
-  // Current Week (1..7) - Default to Week 2
+  // Current Week (1..7) - Default to Week 5
   const [currentWeek, setCurrentWeek] = useState<number>(() => {
-    if (isNewReleaseTransition) return 2;
+    if (isNewReleaseTransition) return 5;
     const saved = appStorage.getItem(STORAGE_KEYS.WEEK);
-    return saved ? Number(saved) : 2;
+    return saved ? Number(saved) : 5;
   });
 
   // Selected Day (Sunday, Monday, Tuesday, Wednesday, Thursday)
