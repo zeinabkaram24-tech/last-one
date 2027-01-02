@@ -25,7 +25,6 @@ async function extractSpeakingPracticePages() {
     const srcBytes = fs.readFileSync(SOURCE_PDF_PATH);
     const srcDoc = await PDFDocument.load(srcBytes);
 
-    // Extract Pages 3 & 4 (0-indexed: 2, 3) - Speaking Practice posters
     const sbDoc = await PDFDocument.create();
     const pageIndices = [2, 3].filter((idx) => idx < srcDoc.getPageCount());
     if (pageIndices.length > 0) {
@@ -71,7 +70,7 @@ const SESSIONS_DATA = {
 };
 
 async function main() {
-  console.log('Starting English Block 3 Week 5 seeding...');
+  console.log('Starting English Block 3 Week 5 seeding (clean quiz notes without attachments)...');
   await extractSpeakingPracticePages();
 
   const newClasswork = [];
@@ -97,20 +96,16 @@ async function main() {
 
       // If speaking session, add tomorrow note/prep reminder
       if (slot.isSpeaking) {
-        const prevDayMap = { Sunday: 'Saturday', Monday: 'Sunday' };
-        const targetDay = slot.day;
-        const assignedDay = prevDayMap[targetDay] || 'Saturday';
-
         newTomorrowNotes.push({
           id: `tn-b3-w5-${cls.toLowerCase()}-${slot.dayKey}-speaking`,
           classId: cls,
           class_id: cls,
-          targetDay: targetDay,
+          targetDay: slot.day,
           subject: 'English',
           period: slot.period,
           title: '🗣️ الاستعداد لحصة المحادثة (Speaking Session)',
           note: SPEAKING_DETAILS,
-          arabicNote: `تذكير هام لمادة اللغة الإنجليزية: غداً ${targetDay} حصة محادثة (Speaking Session) لكلاس (${cls}). يرجى مراجعة الأسئلة والصور المرفقة (Let's Talk).`,
+          arabicNote: `تذكير هام لمادة اللغة الإنجليزية: غداً ${slot.day} حصة محادثة (Speaking Session) لكلاس (${cls}). يرجى مراجعة الأسئلة والصور المرفقة (Let's Talk).`,
           bagItem: 'Speaking Poster / Practice',
           isQuiz: false,
           categoryType: 'note',
@@ -122,29 +117,23 @@ async function main() {
         });
       }
 
-      // If Quiz session, add tomorrow note before quiz
+      // If Quiz session, add tomorrow note before quiz (NO attachments/PDFs as requested)
       if (slot.isQuiz) {
-        const prevDayMap = { Tuesday: 'Monday', Wednesday: 'Tuesday' };
-        const targetDay = slot.day;
-
         newTomorrowNotes.push({
           id: `tn-b3-w5-${cls.toLowerCase()}-${slot.dayKey}-quiz`,
           classId: cls,
           class_id: cls,
-          targetDay: targetDay,
+          targetDay: slot.day,
           subject: 'English',
           period: slot.period,
           title: '🚨 كويز واختبار إنجليزي غداً (English Quiz & Story)',
           note: 'Quiz & STORY (the ant...)',
-          arabicNote: `🚨 تنبيه هام: غداً ${targetDay} موعد كويز القصة (Quiz & STORY - the ant) لكلاس (${cls}). يرجى المراجعة والاستعداد.`,
+          arabicNote: `🚨 تنبيه هام: غداً ${slot.day} موعد كويز القصة (Quiz & STORY - the ant) لكلاس (${cls}). يرجى المراجعة والاستعداد.`,
           bagItem: 'English Copybook / Story',
           isQuiz: true,
           categoryType: 'quiz',
           block: BLOCK,
           week: WEEK,
-          pdfUrl: WEEKLY_PLAN_PDF_URL,
-          linkUrl: WEEKLY_PLAN_PDF_URL,
-          linkTitle: 'خطة الأسبوع 5 - إنجليزي 📄',
         });
       }
     });
@@ -297,7 +286,7 @@ async function main() {
     }
   }
 
-  console.log('Successfully seeded and synced English Block 3 Week 5!');
+  console.log('Successfully seeded and synced English Block 3 Week 5 (clean quiz notes)!');
 }
 
 main().catch(console.error);

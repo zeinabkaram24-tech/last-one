@@ -1125,6 +1125,7 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
       if (currentBlock === 2 && h.subject === 'English') return; // Dedicated Tomorrow note handles Spelling Bee, avoiding duplicate linked-hw
       if (currentBlock === 3 && effectiveWeekForHw === 1 && h.subject === 'English' && tomorrowDay !== 'Tuesday') return;
       if (currentBlock === 3 && effectiveWeekForHw === 2 && h.subject === 'English' && h.dueDay !== tomorrowDay) return;
+      if (currentBlock === 3 && effectiveWeekForHw === 5 && h.subject === 'English') return;
 
       const fullText = `${h.task} ${h.details || ''} ${h.subject}`;
       // STRICT: Only look at h.dueDay === tomorrowDay (never h.assignedDay === tomorrowDay!)
@@ -1230,6 +1231,7 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
       if (currentBlock === 2 && currentWeek === 5 && (cw.subject === 'Arabic' || cw.subject === 'French')) return;
       if (currentBlock === 2 && cw.subject !== 'English' && cw.subject !== 'Arabic') return;
       if (currentBlock === 2 && cw.subject === 'English') return; // Dedicated Tomorrow note handles Spelling Bee, avoiding duplicate linked-cw
+      if (currentBlock === 3 && currentWeek === 5 && cw.subject === 'English') return;
       const cwAlertId = `linked-cw-${cw.id}`;
       if (deletedNoteIds.includes(cwAlertId)) return;
 
