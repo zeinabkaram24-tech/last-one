@@ -1749,13 +1749,12 @@ export const TomorrowView: React.FC<TomorrowViewProps> = ({
                   )}
                   {(() => {
                     if (!note.pdfUrl) return null;
-                    if (note.subject === 'ICT' || note.subject === 'Mathematics' || note.subject === 'Math' || note.subject === 'Science') return null;
                     return (
                       <div className="pt-2">
                         <AttachmentPdfCard
                           pdfUrl={note.pdfUrl}
                           subject={note.subject}
-                          label="مرفق التنبيه"
+                          label="مرفق الشيت / الاختبار 📄"
                         />
                       </div>
                     );

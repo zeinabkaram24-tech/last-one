@@ -936,6 +936,36 @@
     "week": 5,
     "pdfUrl": "/assets/aistudio/Weekly_Plan_Maths_-_B3_-_W5-_Minia____a8331e84.pdf",
     "category": "Weekly Plan",
-    "uploadDate": "2027-01-02T07:57:28.492Z"
+    "uploadDate": "2027-01-02T08:06:31.366Z"
+  },
+  {
+    "id": "mat-b3-w5-ict",
+    "title": "ICT Weekly Plan W5 B3",
+    "subject": "ICT",
+    "block": 3,
+    "week": 5,
+    "pdfUrl": "/assets/aistudio/Weekly_Plan_ICT_-_B3_-_W5-_Minia____d3dd3c8a.pdf",
+    "category": "Weekly Plan",
+    "uploadDate": "2027-01-02T08:12:04.269Z"
+  },
+  {
+    "id": "mat-b3-w5-english",
+    "title": "English Weekly Plan W5 B3",
+    "subject": "English",
+    "block": 3,
+    "week": 5,
+    "pdfUrl": "/assets/aistudio/Weekly_Plan_English_-_B3_-_W5-_Minia____7da87074.pdf",
+    "category": "Weekly Plan",
+    "uploadDate": "2027-01-02T08:18:49.736Z"
+  },
+  {
+    "id": "mat-b3-w5-english-speaking",
+    "title": "English Speaking Practice W5 B3",
+    "subject": "English",
+    "block": 3,
+    "week": 5,
+    "pdfUrl": "/assets/aistudio/English_Speaking_Practice_B3_W5.pdf",
+    "category": "Speaking Practice",
+    "uploadDate": "2027-01-02T08:18:49.736Z"
   }
 ]

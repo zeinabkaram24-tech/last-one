@@ -70,7 +70,7 @@ const HOMEWORK_DAYS = [
 ];
 
 async function main() {
-  console.log('Starting Mathematics Block 3 Week 5 seeding (updated homework & Sunday test reminder)...');
+  console.log('Starting Mathematics Block 3 Week 5 seeding with Math Website / Sheet link...');
 
   const newClasswork = [];
   const newHomework = [];
@@ -91,6 +91,8 @@ async function main() {
         completed: false,
         block: BLOCK,
         week: WEEK,
+        pdfUrl: WEEKLY_PLAN_PDF_URL,
+        pdf_url: WEEKLY_PLAN_PDF_URL,
       });
     }
 
@@ -127,12 +129,15 @@ async function main() {
       period: MATH_PERIODS[cls].Sunday,
       title: '🚨 اختبار رياضيات غداً (Math Test: Test your self - Unit 11)',
       note: 'Math Test (Test your self) — Unit 11 (Maths-Grade2-B3-All-Sheet3 – Main)',
-      arabicNote: `تذكير هام: اختبار / كويز ماث (Test your self - Unit 11) غداً الأحد (الحصة ${MATH_PERIODS[cls].Sunday}). يرجى مراجعة الوحدة الحادية عشرة والاستعداد الجيد.`,
+      arabicNote: `تذكير هام: اختبار / كويز ماث (Test your self - Unit 11) غداً الأحد (الحصة ${MATH_PERIODS[cls].Sunday}). يرجى مراجعة الوحدة الحادية عشرة والاستعداد الجيد عبر شيت الرياضيات (Maths-Grade2-B3-All-Sheet3 – Main).`,
       bagItem: 'Math Sheet & Pencils',
       isQuiz: true,
       categoryType: 'quiz',
       block: BLOCK,
       week: WEEK,
+      pdfUrl: WEEKLY_PLAN_PDF_URL,
+      linkUrl: WEEKLY_PLAN_PDF_URL,
+      linkTitle: 'Maths-Grade2-B3-All-Sheet3 – Main (Website/Sheet) 🔗',
     });
 
     // 2. Monday reminder (targetDay: Tuesday) for Tuesday Math Test (Test your self - Unit 12)
@@ -145,12 +150,15 @@ async function main() {
       period: MATH_PERIODS[cls].Tuesday,
       title: '🚨 اختبار رياضيات غداً (Math Test: Test your self - Unit 12)',
       note: 'Math Test (Test your self) — Unit 12 (Maths-Grade2-B3-All-Sheet3 – Main)',
-      arabicNote: `تذكير هام: اختبار / كويز ماث (Test your self - Unit 12) غداً الثلاثاء (الحصة ${MATH_PERIODS[cls].Tuesday}). يرجى مراجعة الوحدة الثانية عشرة والاستعداد الجيد.`,
+      arabicNote: `تذكير هام: اختبار / كويز ماث (Test your self - Unit 12) غداً الثلاثاء (الحصة ${MATH_PERIODS[cls].Tuesday}). يرجى مراجعة الوحدة الثانية عشرة والاستعداد الجيد عبر شيت الرياضيات (Maths-Grade2-B3-All-Sheet3 – Main).`,
       bagItem: 'Math Sheet & Pencils',
       isQuiz: true,
       categoryType: 'quiz',
       block: BLOCK,
       week: WEEK,
+      pdfUrl: WEEKLY_PLAN_PDF_URL,
+      linkUrl: WEEKLY_PLAN_PDF_URL,
+      linkTitle: 'Maths-Grade2-B3-All-Sheet3 – Main (Website/Sheet) 🔗',
     });
   }
 
@@ -282,12 +290,14 @@ async function main() {
         completed: false,
         block: BLOCK,
         week: WEEK,
+        link_url: note.linkUrl || null,
+        link_title: note.linkTitle || null,
       };
       await sb.from('classwork').upsert(row, { onConflict: 'id' });
     }
   }
 
-  console.log('Successfully seeded and synced Mathematics Block 3 Week 5!');
+  console.log('Successfully seeded and synced Mathematics Block 3 Week 5 with Math website/sheet links!');
 }
 
 main().catch(console.error);
