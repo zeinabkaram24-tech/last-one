@@ -967,5 +967,18 @@
     "pdfUrl": "/assets/aistudio/English_Speaking_Practice_B3_W5.pdf",
     "category": "Speaking Practice",
     "uploadDate": "2027-01-02T08:29:58.358Z"
+  },
+  {
+    "id": "mat-b3-w5-arabic",
+    "title": "Arabic Weekly Plan W5 B3",
+    "file_name": "Weekly_Plan_Arabic_-_B3_-_W5-_Minia.pdf",
+    "subject": "Arabic",
+    "block": 3,
+    "week": 5,
+    "storage_url": "/assets/aistudio/Weekly_Plan_Arabic_-_B3_-_W5-_Minia____85930b20.pdf",
+    "section": "Weekly Plan",
+    "class_id": "ALL",
+    "type": "pdf",
+    "uploadedAt": "2027-01-02T08:40:57.281Z"
   }
 ]
